@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Thư viện Thánh ca{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('index') }}">
+    <span class="brand-mark">✦</span><span><b>THƯ VIỆN THÁNH CA</b><small>CATHOLIC MUSIC LIBRARY</small></span>
+  </a>
+  <nav>
+    <a href="{{ url_for('index') }}">Trang chủ</a>
+    {% if admin_logged_in %}<a href="{{ url_for('admin') }}">Quản trị</a><a href="{{ url_for('logout') }}">Đăng xuất</a>
+    {% else %}<a href="{{ url_for('login') }}">Quản trị viên</a>{% endif %}
+  </nav>
+</header>
+<main class="page">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flash-stack">{% for kind,msg in messages %}<div class="flash {{ kind }}">{{ msg }}</div>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="footer"><span>✦</span> Phục vụ lời ca trong phụng vụ · Thư viện Thánh ca</footer>
+{% block scripts %}{% endblock %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body></html>

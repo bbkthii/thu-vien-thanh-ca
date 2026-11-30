@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Trình chiếu – {{ song.title }}{% endblock %}
+{% block content %}
+<div class="present-head"><div><a class="back-link" href="{{ url_for('index') }}">← Thư viện</a><h1>{{ song.title }}</h1><p>{{ category_labels[song.category] }} · {{ song.original_name }}</p></div><div class="present-actions"><a class="btn btn-outline" href="{{ url_for('download_song', song_id=song.id) }}">↓ Tải PPTX</a><button class="btn btn-gold" id="fullscreen-btn">Toàn màn hình ⛶</button></div></div>
+<div class="slide-frame" id="slide-frame"><iframe title="Bản xem trước PowerPoint" src="{{ url_for('preview_pdf', song_id=song.id) }}#toolbar=1&navpanes=0&view=FitH"></iframe></div>
+<p class="hint">Bản xem trước được chuyển từ PPTX sang PDF. Nếu hiệu ứng, video hoặc font đặc biệt không hiển thị giống PowerPoint, hãy tải file PPTX và mở bằng Microsoft PowerPoint.</p>
+{% endblock %}
+{% block scripts %}<script>
+document.getElementById('fullscreen-btn').addEventListener('click',()=>{const el=document.getElementById('slide-frame');if(el.requestFullscreen)el.requestFullscreen();});
+</script>{% endblock %}

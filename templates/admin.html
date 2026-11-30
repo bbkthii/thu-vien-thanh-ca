@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Quản trị thư viện{% endblock %}
+{% block content %}
+<div class="admin-heading"><div><span class="eyebrow">CONTROL CENTER</span><h1>Quản trị thư viện</h1><p>Quản lý PowerPoint, nhạc nền và các bộ bài hát.</p></div><a class="btn btn-outline" href="{{ url_for('index') }}">Xem website ↗</a></div>
+<div class="admin-grid">
+<section class="admin-panel"><div class="panel-title"><span class="panel-icon">▤</span><div><h2>Tải PowerPoint</h2><small>Upload một hoặc nhiều file .pptx</small></div></div>
+<form method="post" action="{{ url_for('upload_songs') }}" enctype="multipart/form-data" class="upload-form">
+<label class="dropzone"><input type="file" name="files" accept=".pptx" multiple required><span class="upload-symbol">↑</span><b>Kéo thả hoặc chọn file PPTX</b><small>Hỗ trợ tải lên nhiều file cùng lúc</small></label>
+<label>Danh mục mặc định <select name="category"><option value="">Tự nhận diện từ tên/nội dung file</option>{% for key,label in categories %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select></label>
+<button class="btn btn-gold full">Tải PowerPoint lên</button></form></section>
+<section class="admin-panel"><div class="panel-title"><span class="panel-icon">♫</span><div><h2>Thư viện nhạc nền</h2><small>Upload nhạc Giáng Sinh hoặc nhạc phụng vụ</small></div></div>
+<form method="post" action="{{ url_for('upload_audio') }}" enctype="multipart/form-data" class="upload-form">
+<label class="dropzone"><input type="file" name="files" accept=".mp3,.wav,.ogg,.m4a" multiple required><span class="upload-symbol">♫</span><b>Chọn file nhạc</b><small>MP3, WAV, OGG, M4A</small></label><button class="btn btn-gold full">Tải nhạc lên</button></form>
+<p class="hint">Lưu ý: hãy sử dụng các bản nhạc bạn có quyền lưu trữ và phát.</p></section>
+</div>
+<section class="admin-panel table-panel"><div class="panel-title"><span class="panel-icon">♪</span><div><h2>Danh sách bài hát</h2><small>{{ songs|length }} bài PowerPoint</small></div></div>
+<div class="table-scroll"><table><thead><tr><th>Tên bài hát</th><th>Danh mục</th><th>Thao tác</th></tr></thead><tbody>
+{% for song in songs %}<tr><td><b>{{ song.title }}</b><small class="table-sub">{{ song.original_name }}</small></td><td><form class="inline-edit" method="post" action="{{ url_for('update_song', song_id=song.id) }}"><input name="title" value="{{ song.title }}" aria-label="Tên bài"><select name="category">{% for key,label in categories %}<option value="{{ key }}" {% if song.category==key %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="mini-btn">Lưu</button></form></td><td><div class="actions"><a class="mini-btn" href="{{ url_for('present', song_id=song.id) }}">Xem</a><a class="mini-btn" href="{{ url_for('download_song', song_id=song.id) }}">Tải</a><form method="post" action="{{ url_for('delete_song', song_id=song.id) }}" onsubmit="return confirm('Xóa bài hát này?')"><button class="mini-btn danger">Xóa</button></form></div></td></tr>
+{% else %}<tr><td colspan="3" class="empty-state">Chưa có file PowerPoint.</td></tr>{% endfor %}
+</tbody></table></div></section>
+<section class="admin-panel table-panel"><div class="panel-title"><span class="panel-icon">♫</span><div><h2>Danh sách nhạc</h2><small>{{ tracks|length }} file âm thanh</small></div></div>
+{% for track in tracks %}<div class="track-admin"><span>♫</span><b>{{ track.title }}</b><audio controls preload="none" src="{{ url_for('stream_audio', track_id=track.id) }}"></audio><form method="post" action="{{ url_for('delete_audio', track_id=track.id) }}" onsubmit="return confirm('Xóa file nhạc?')"><button class="mini-btn danger">Xóa</button></form></div>{% else %}<p class="empty-state">Chưa có file nhạc.</p>{% endfor %}</section>
+<section class="admin-panel"><div class="panel-title"><span class="panel-icon">✦</span><div><h2>Tạo bộ bài hát Thánh lễ</h2><small>Lưu 5 bài hát theo từng phần phụng vụ</small></div></div>
+<form method="post" action="{{ url_for('create_set') }}" class="set-form"><label>Tên bộ Thánh lễ<input name="name" required placeholder="VD: Lễ Giáng Sinh – Đêm 24/12"></label><label>Ngày cử hành<input type="date" name="date"></label>
+{% for key,label in categories %}<label>{{ label }}<select name="song_{{ key }}"><option value="">-- Chưa chọn --</option>{% for song in songs if song.category==key %}<option value="{{ song.id }}">{{ song.title }}</option>{% endfor %}</select></label>{% endfor %}
+<button class="btn btn-gold">Lưu bộ Thánh lễ</button></form></section>
+{% if sets %}<section class="admin-panel"><h2>Bộ Thánh lễ đã tạo</h2>{% for item in sets %}<div class="track-admin"><b>{{ item.name }}</b><span class="muted-text">{{ item.celebration_date }}</span><a class="mini-btn" href="{{ url_for('view_set', set_id=item.id) }}">Mở bộ</a></div>{% endfor %}</section>{% endif %}
+{% endblock %}

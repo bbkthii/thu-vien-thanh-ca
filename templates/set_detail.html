@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}{{ mass_set.name }}{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('index') }}">← Thư viện</a><div class="admin-heading"><div><span class="eyebrow">MASS SONG SET</span><h1>{{ mass_set.name }}</h1><p>{{ mass_set.celebration_date or "Bộ bài hát Thánh lễ" }}</p></div></div>
+<div class="set-detail-list">{% for key,label in categories %}{% set item = mass_set.items|selectattr("category","equalto",key)|first %}<div class="set-detail-row"><span class="set-number">{{ "%02d"|format(loop.index) }}</span><div><b>{{ label }}</b><small>{{ item.song.title if item and item.song else "Chưa chọn bài hát" }}</small></div>{% if item and item.song %}<a class="mini-btn" href="{{ url_for('present', song_id=item.song.id) }}">Trình chiếu</a>{% endif %}</div>{% endfor %}</div>
+{% endblock %}

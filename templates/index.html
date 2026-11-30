@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Thư viện Thánh ca Công giáo{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">CATHOLIC MUSIC LIBRARY</span>
+    <h1>Giai điệu đức tin,<br><em>kết nối cộng đoàn.</em></h1>
+    <p>Quản lý và chuẩn bị các bài hát trình chiếu cho từng phần trong Thánh lễ – tất cả trong một không gian.</p>
+    <a class="btn btn-gold" href="#mass-library">Khám phá thư viện <span>→</span></a>
+  </div>
+  <div class="hero-art"><div class="halo"></div><div class="cross">✝</div><div class="art-caption">“Hãy hát mừng Chúa<br>một bài ca mới.”<small>Tv 96,1</small></div></div>
+</section>
+
+<section class="music-player">
+  <div class="player-icon">♫</div>
+  <div class="player-info"><b>Giai điệu Giáng Sinh</b><small id="track-name">{% if tracks %}{{ tracks[0].title }}{% else %}Chưa có nhạc – hãy tải MP3 trong Quản trị{% endif %}</small></div>
+  <button class="player-btn" id="play-toggle" aria-label="Phát nhạc">▶</button>
+  <button class="player-btn secondary" id="prev-track" aria-label="Bài trước">|◀</button>
+  <button class="player-btn secondary" id="next-track" aria-label="Bài tiếp">▶|</button>
+  <div class="volume-wrap"><span>VOL</span><input id="volume" type="range" min="0" max="1" step=".05" value=".55"></div>
+  <audio id="background-audio" preload="none"></audio>
+  <script id="track-data" type="application/json">{{ tracks|map(attribute='id')|list|tojson }}</script>
+</section>
+
+<section id="mass-library" class="section-head">
+  <div><span class="eyebrow">MASS SONG COLLECTION</span><h2>Thư viện bài hát</h2><p>Chọn từng phần để tìm bài hát và mở trình chiếu.</p></div>
+  <div class="search-box"><span>⌕</span><input id="song-search" type="search" placeholder="Tìm tên bài hát..."></div>
+</section>
+<div class="category-grid">
+{% set icons = {"nhap-le":"↗","dap-ca":"❧","dang-le":"♧","hiep-le":"✧","ket-le":"♫"} %}
+{% for key,label in categories %}
+  <section class="category-card">
+    <div class="category-top"><span class="category-icon">{{ icons[key] }}</span><span class="count">{{ songs_by_category[key]|length }} bài</span></div>
+    <h3>{{ label }}</h3><small class="category-en">{{ {"nhap-le":"ENTRANCE","dap-ca":"RESPONSORIAL PSALM","dang-le":"OFFERTORY","hiep-le":"COMMUNION","ket-le":"RECESSIONAL"}[key] }}</small>
+    <div class="song-list">
+      {% for song in songs_by_category[key] %}
+      <article class="song-row" data-title="{{ song.title|lower }}">
+        <div class="song-file">PPT</div><div class="song-meta"><b>{{ song.title }}</b><small>{{ song.original_name }}</small></div>
+        <a class="icon-link" href="{{ url_for('present', song_id=song.id) }}" title="Trình chiếu">↗</a>
+        <a class="icon-link muted" href="{{ url_for('download_song', song_id=song.id) }}" title="Tải PowerPoint">↓</a>
+      </article>
+      {% else %}<div class="empty-state">Chưa có bài hát trong mục này.</div>{% endfor %}
+    </div>
+  </section>
+{% endfor %}
+</div>
+
+<section class="saved-sets">
+  <div class="section-head compact"><div><span class="eyebrow">READY FOR LITURGY</span><h2>Bộ bài hát đã lưu</h2></div>{% if admin_logged_in %}<a class="text-link" href="{{ url_for('admin') }}">+ Tạo bộ mới</a>{% endif %}</div>
+  {% if sets %}
+  <div class="set-grid">{% for item in sets %}<a class="set-card" href="{{ url_for('view_set', set_id=item.id) }}"><span class="set-symbol">✦</span><b>{{ item.name }}</b><small>{{ item.celebration_date or "Bộ Thánh lễ" }}</small></a>{% endfor %}</div>
+  {% else %}<p class="muted-text">Chưa có bộ Thánh lễ nào. Quản trị viên có thể tạo bộ bài hát trong trang Quản trị.</p>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+window.MASS_AUDIO_IDS = {{ tracks|map(attribute='id')|list|tojson }};
+window.MASS_AUDIO_NAMES = {{ tracks|map(attribute='title')|list|tojson }};
+</script>
+{% endblock %}
